@@ -1,0 +1,47 @@
+name: el_clave
+description: "El Clave — Donde se resuelve. Encuentra dónde trabajar, estudiar o reunirte en Cuba."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: 2.2.3
+  google_fonts: 6.3.3
+  cupertino_icons: 1.0.9
+  flutter_map: ^7.0.2
+  vector_map_tiles: ^8.0.0
+  vector_map_tiles_pmtiles: ^1.1.0
+  latlong2: ^0.9.1
+  vector_tile_renderer: ^5.2.1
+  path_provider: ^2.1.5
+  supabase_flutter: ^2.0.0
+  app_links: ^6.4.0
+  shared_preferences: ^2.5.3
+  flutter_dotenv: ^5.2.1
+  geolocator: ^13.0.2   # ubicación real del usuario, para distancia y "cerca de mí"
+  url_launcher: ^6.3.1  # abrir Google Maps/Waze externo para "Cómo llegar"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 4.0.0
+
+flutter:
+  uses-material-design: true
+
+  # ─────────────────────────────────────────────
+  # Branding assets — el logo se sirve SIEMPRE
+  # desde almacenamiento local del proyecto.
+  # Nunca cargar el logo desde una URL remota.
+  # ─────────────────────────────────────────────
+  assets:
+    - .env
+    - assets/logo horizontal.png
+    - assets/logo horizontal blanco.png
+    - assets/logo cuadrado.png
+    - assets/branding/logo/
+    - assets/maps/cuba_z12.pmtiles

@@ -1,0 +1,30 @@
+name: Reportar un fallo
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: ¿Qué pasó?
+      description: Cuenta también qué esperabas que ocurriera.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Abrir Mapa
+        2. Tocar…
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Dispositivo y sistema
+      placeholder: Xiaomi Redmi 12, Android 14
+  - type: dropdown
+    attributes:
+      label: ¿Tenías conexión?
+      options: ["Sí", "No", "Intermitente"]
+  - type: textarea
+    attributes:
+      label: Capturas o registros
+      description: Quita claves y datos personales antes de pegarlos.

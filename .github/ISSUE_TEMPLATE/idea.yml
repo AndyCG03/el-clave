@@ -1,0 +1,17 @@
+name: Proponer una idea
+description: Una función nueva o una mejora
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: ¿Qué problema resuelve?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: ¿Cómo lo imaginas?
+  - type: checkboxes
+    attributes:
+      label: ¿Te animas?
+      options:
+        - label: Me gustaría trabajar en ello
