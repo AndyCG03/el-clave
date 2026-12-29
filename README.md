@@ -130,4 +130,9 @@ Si el proyecto te gusta, una ⭐ ayuda a que más gente lo encuentre.
 
 Código bajo [licencia MIT](LICENSE). Los datos del mapa son © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), bajo ODbL.
 
-<div align="center"><br>Hecho por <a href="https://github.com/AndyCG03">Andy Clemente</a></div>
+---
+
+<p align="center">
+  <sub>Desarrollado por <a href="https://andyclemente.com"><b>Andy Clemente Gago</b></a><br>
+  <a href="https://andyclemente.com">andyclemente.com</a> · <a href="https://github.com/AndyCG03">GitHub</a> · <a href="https://www.linkedin.com/in/andy-clemente-gago/">LinkedIn</a></sub>
+</p>
