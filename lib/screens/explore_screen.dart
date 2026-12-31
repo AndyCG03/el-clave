@@ -34,7 +34,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   bool _showCached = false;
   Object? _error;
   Object? _nearbyError;
-  late final Future<List<Map<String, dynamic>>> _categories = _service.getCategories();
+  late final Future<List<Map<String, dynamic>>> _categories =
+      _service.getCategories();
 
   @override
   void initState() {
@@ -47,27 +48,41 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final enabled = await Geolocator.isLocationServiceEnabled();
     final permission = await Geolocator.checkPermission();
     if (mounted) {
-      setState(() => _locationAvailable = enabled && permission == LocationPermission.always || enabled && permission == LocationPermission.whileInUse);
+      setState(() => _locationAvailable =
+          enabled && permission == LocationPermission.always ||
+              enabled && permission == LocationPermission.whileInUse);
     }
   }
 
   List<Place> _applyFilters(List<Place> source) => source.where((place) {
-        final selectedActivities = {..._filters.activities, ..._quickActivities};
-        final activityMatches = selectedActivities.isEmpty || place.goodFor.any(selectedActivities.contains);
-        final amenityMatches = _filters.amenities.isEmpty || _filters.amenities.any((item) => switch (item) {
-              'wifi' => place.hasWifi,
-              'power' => place.hasPower,
-              'ac' => place.hasAc,
-              'seating' => place.hasSeating,
-              'restroom' => place.hasRestroom,
-              'printer' => place.hasPrinter,
-              'projector' => place.hasProjector,
-              _ => false,
-            });
-        final noiseMatches = _filters.noiseLevels.isEmpty || _filters.noiseLevels.contains(place.noise.name);
-        final privacyMatches = _filters.isPrivate == null || place.isPrivate == _filters.isPrivate;
-        final categoryMatches = _filters.categoryId == null || place.categoryId == _filters.categoryId;
-        return activityMatches && amenityMatches && noiseMatches && privacyMatches && categoryMatches;
+        final selectedActivities = {
+          ..._filters.activities,
+          ..._quickActivities
+        };
+        final activityMatches = selectedActivities.isEmpty ||
+            place.goodFor.any(selectedActivities.contains);
+        final amenityMatches = _filters.amenities.isEmpty ||
+            _filters.amenities.any((item) => switch (item) {
+                  'wifi' => place.hasWifi,
+                  'power' => place.hasPower,
+                  'ac' => place.hasAc,
+                  'seating' => place.hasSeating,
+                  'restroom' => place.hasRestroom,
+                  'printer' => place.hasPrinter,
+                  'projector' => place.hasProjector,
+                  _ => false,
+                });
+        final noiseMatches = _filters.noiseLevels.isEmpty ||
+            _filters.noiseLevels.contains(place.noise.name);
+        final privacyMatches =
+            _filters.isPrivate == null || place.isPrivate == _filters.isPrivate;
+        final categoryMatches = _filters.categoryId == null ||
+            place.categoryId == _filters.categoryId;
+        return activityMatches &&
+            amenityMatches &&
+            noiseMatches &&
+            privacyMatches &&
+            categoryMatches;
       }).toList();
 
   List<Place> get _filteredAllPlaces => _applyFilters(_allPlaces);
@@ -77,7 +92,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final point = _currentPoint;
     if (point == null) return source;
     const distance = Distance();
-    return source.where((place) => distance.as(LengthUnit.Kilometer, point, LatLng(place.lat, place.lng)) <= _nearbyDistanceKm).toList();
+    return source
+        .where((place) =>
+            distance.as(
+                LengthUnit.Kilometer, point, LatLng(place.lat, place.lng)) <=
+            _nearbyDistanceKm)
+        .toList();
   }
 
   Future<void> _loadAllPlaces({bool forceFresh = false}) async {
@@ -103,7 +123,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   Future<void> _loadNearbyPlaces() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      if (mounted) AppToast.show(context, 'Activa los servicios de ubicación para buscar lugares cercanos.', type: AppToastType.warning);
+      if (mounted) {
+        AppToast.show(context,
+            'Activa los servicios de ubicación para buscar lugares cercanos.',
+            type: AppToastType.warning);
+      }
       return;
     }
     var permission = await Geolocator.checkPermission();
@@ -119,8 +143,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 'dentro de ${_nearbyDistanceKm.toStringAsFixed(0)} km.',
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ahora no')),
-                FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Continuar')),
+                TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('Ahora no')),
+                FilledButton(
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    child: const Text('Continuar')),
               ],
             ),
           ) ??
@@ -128,8 +156,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
       if (!continueRequest) return;
       permission = await Geolocator.requestPermission();
     }
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-      if (mounted) AppToast.show(context, 'La búsqueda cercana necesita acceso a tu ubicación.', type: AppToastType.warning);
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      if (mounted) {
+        AppToast.show(
+            context, 'La búsqueda cercana necesita acceso a tu ubicación.',
+            type: AppToastType.warning);
+      }
       return;
     }
     setState(() {
@@ -151,7 +184,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
       });
     } on LocationFailure catch (error) {
       if (!mounted) return;
-      AppToast.show(context, error.code == 'service-disabled' ? 'Activa los servicios de ubicación del dispositivo.' : 'No se pudo obtener tu ubicación actual.', type: AppToastType.warning);
+      AppToast.show(
+          context,
+          error.code == 'service-disabled'
+              ? 'Activa los servicios de ubicación del dispositivo.'
+              : 'No se pudo obtener tu ubicación actual.',
+          type: AppToastType.warning);
     } catch (error) {
       if (mounted) {
         setState(() => _nearbyError = error);
@@ -167,7 +205,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Future<void> _openFilters() async {
-    final result = await Navigator.of(context).push<PlaceFilters>(MaterialPageRoute(builder: (_) => FiltersScreen(initial: _filters, categoriesFuture: _categories)));
+    final result = await Navigator.of(context).push<PlaceFilters>(
+        MaterialPageRoute(
+            builder: (_) => FiltersScreen(
+                initial: _filters, categoriesFuture: _categories)));
     if (result != null && mounted) setState(() => _filters = result);
   }
 
@@ -198,54 +239,95 @@ class _ExploreScreenState extends State<ExploreScreen> {
               Row(children: [
                 const BrandLogo(height: 26),
                 const Spacer(),
-                IconButton(onPressed: _openFilters, icon: const Icon(Icons.tune_rounded), style: IconButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest)),
+                IconButton(
+                    onPressed: _openFilters,
+                    icon: const Icon(Icons.tune_rounded),
+                    style: IconButton.styleFrom(
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest)),
               ]),
               const SizedBox(height: 20),
-              Text('¿Qué necesitas hacer hoy?', style: Theme.of(context).textTheme.headlineSmall),
+              Text('¿Qué necesitas hacer hoy?',
+                  style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
-              const Text('Todos los lugares publicados.', style: TextStyle(color: AppColors.gray, fontSize: 14)),
+              const Text('Todos los lugares publicados.',
+                  style: TextStyle(color: AppColors.gray, fontSize: 14)),
               const SizedBox(height: 16),
-              SizedBox(height: 54, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: ActivityTag.values.length, separatorBuilder: (_, __) => const SizedBox(width: 8), itemBuilder: (context, index) {
-                final tag = ActivityTag.values[index];
-                return SizedBox(
-                  height: 42,
-                  child: FilterChip(
-                    label: Text(tag.label),
-                    avatar: Icon(tag.icon, size: 16),
-                    selected: _quickActivities.contains(tag),
-                    showCheckmark: false,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    onSelected: (selected) => setState(() {
-                      if (selected) {
-                        _quickActivities.add(tag);
-                      } else {
-                        _quickActivities.remove(tag);
-                      }
-                    }),
-                  ),
-                );
-              })),
+              SizedBox(
+                  height: 54,
+                  child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: ActivityTag.values.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final tag = ActivityTag.values[index];
+                        return SizedBox(
+                          height: 42,
+                          child: FilterChip(
+                            label: Text(tag.label),
+                            avatar: Icon(tag.icon, size: 16),
+                            selected: _quickActivities.contains(tag),
+                            showCheckmark: false,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            onSelected: (selected) => setState(() {
+                              if (selected) {
+                                _quickActivities.add(tag);
+                              } else {
+                                _quickActivities.remove(tag);
+                              }
+                            }),
+                          ),
+                        );
+                      })),
               const SizedBox(height: 12),
               Row(children: [
-                Text('Todos los lugares', style: Theme.of(context).textTheme.titleLarge),
+                Text('Todos los lugares',
+                    style: Theme.of(context).textTheme.titleLarge),
                 const Spacer(),
-                if (filtersActive) TextButton.icon(onPressed: _clearFilters, icon: const Icon(Icons.filter_alt_off_rounded, size: 17), label: const Text('Limpiar filtros')),
+                if (filtersActive)
+                  TextButton.icon(
+                      onPressed: _clearFilters,
+                      icon: const Icon(Icons.filter_alt_off_rounded, size: 17),
+                      label: const Text('Limpiar filtros')),
               ]),
               const SizedBox(height: 8),
-              if (_showCached) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('Mostrando datos guardados en caché.', style: Theme.of(context).textTheme.bodySmall)),
+              if (_showCached)
+                Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text('Mostrando datos guardados en caché.',
+                        style: Theme.of(context).textTheme.bodySmall)),
               SizedBox(
                 height: 292,
                 child: _loadingAll
                     ? const Center(child: BrandedLoader())
                     : _error != null
-                        ? Center(child: TextButton(onPressed: _loadAllPlaces, child: const Text('No se pudieron cargar. Reintentar')))
-                            : allPlaces.isEmpty
-                            ? const Center(child: Text('No hay lugares que coincidan con los filtros.'))
-                            : ListView.separated(scrollDirection: Axis.horizontal, itemCount: allPlaces.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (context, index) => PlaceCard(place: allPlaces[index], onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlaceDetailScreen(place: allPlaces[index]))))),
+                        ? Center(
+                            child: TextButton(
+                                onPressed: _loadAllPlaces,
+                                child: const Text(
+                                    'No se pudieron cargar. Reintentar')))
+                        : allPlaces.isEmpty
+                            ? const Center(
+                                child: Text(
+                                    'No hay lugares que coincidan con los filtros.'))
+                            : ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: allPlaces.length,
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(width: 12),
+                                itemBuilder: (context, index) => PlaceCard(
+                                    place: allPlaces[index],
+                                    onTap: () => Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                            builder: (_) => PlaceDetailScreen(
+                                                place: allPlaces[index]))))),
               ),
               const SizedBox(height: 28),
-              Text('Lugares cercanos', style: Theme.of(context).textTheme.titleLarge),
+              Text('Lugares cercanos',
+                  style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
               if (!_locationAvailable)
                 SizedBox(
@@ -254,6 +336,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   child: _loadingNearby
                       ? const Center(child: BrandedLoader())
                       : OutlinedButton.icon(
+                          
                           onPressed: _loadNearbyPlaces,
                           icon: const Icon(Icons.location_on_outlined),
                           label: const Text('Activar ubicación'),
@@ -280,15 +363,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             value: _nearbyDistanceKm,
                             hint: const Text('Distancia máxima'),
                             items: const [
-                              DropdownMenuItem(value: 1, child: Text('Hasta 1 km')),
-                              DropdownMenuItem(value: 3, child: Text('Hasta 3 km')),
-                              DropdownMenuItem(value: 5, child: Text('Hasta 5 km')),
-                              DropdownMenuItem(value: 10, child: Text('Hasta 10 km')),
-                              DropdownMenuItem(value: 25, child: Text('Hasta 25 km')),
+                              DropdownMenuItem(
+                                  value: 1, child: Text('Hasta 1 km')),
+                              DropdownMenuItem(
+                                  value: 3, child: Text('Hasta 3 km')),
+                              DropdownMenuItem(
+                                  value: 5, child: Text('Hasta 5 km')),
+                              DropdownMenuItem(
+                                  value: 10, child: Text('Hasta 10 km')),
+                              DropdownMenuItem(
+                                  value: 25, child: Text('Hasta 25 km')),
                             ],
                             onChanged: _loadingNearby
                                 ? null
-                                : (value) => setState(() => _nearbyDistanceKm = value ?? 5),
+                                : (value) => setState(
+                                    () => _nearbyDistanceKm = value ?? 5),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -305,20 +394,24 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       child: _loadingNearby
                           ? const Center(child: BrandedLoader())
                           : nearbyPlaces.isEmpty
-                              ? const Center(child: Text('No hay lugares cercanos con estos filtros.'))
+                              ? const Center(
+                                  child: Text(
+                                      'No hay lugares cercanos con estos filtros.'))
                               : ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: nearbyPlaces.length,
-                              separatorBuilder: (_, __) => const SizedBox(width: 12),
-                              itemBuilder: (context, index) => PlaceCard(
-                                place: nearbyPlaces[index],
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => PlaceDetailScreen(place: nearbyPlaces[index]),
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: nearbyPlaces.length,
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(width: 12),
+                                  itemBuilder: (context, index) => PlaceCard(
+                                    place: nearbyPlaces[index],
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => PlaceDetailScreen(
+                                            place: nearbyPlaces[index]),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
                     ),
                   ],
                 ),

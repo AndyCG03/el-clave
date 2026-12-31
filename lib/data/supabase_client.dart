@@ -31,7 +31,7 @@ class SupabaseConfig {
     if (!isConfigured) {
       throw StateError('Supabase no está configurado. Revisa .env o usa --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...');
     }
-    await Supabase.initialize(url: url, anonKey: anonKey);
+    await Supabase.initialize(url: url, publishableKey: anonKey);
   }
 
   static SupabaseClient get client => Supabase.instance.client;

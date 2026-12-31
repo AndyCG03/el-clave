@@ -264,10 +264,10 @@ class _OwnerScreenState extends State<OwnerScreen> {
             const SizedBox(height: 12),
             TextFormField(controller: _whatsapp, keyboardType: TextInputType.phone, decoration: _decoration('WhatsApp', Icons.chat_outlined)),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(value: _price, decoration: _decoration('Rango de precio', Icons.payments_outlined), items: const [DropdownMenuItem(value: 'Gratis', child: Text('Gratis')), DropdownMenuItem(value: '\$', child: Text('\$')), DropdownMenuItem(value: '\$\$', child: Text('\$\$')), DropdownMenuItem(value: '\$\$\$', child: Text('\$\$\$'))], onChanged: (value) => setState(() => _price = value)),
+            DropdownButtonFormField<String>(initialValue: _price, decoration: _decoration('Rango de precio', Icons.payments_outlined), items: const [DropdownMenuItem(value: 'Gratis', child: Text('Gratis')), DropdownMenuItem(value: '\$', child: Text('\$')), DropdownMenuItem(value: '\$\$', child: Text('\$\$')), DropdownMenuItem(value: '\$\$\$', child: Text('\$\$\$'))], onChanged: (value) => setState(() => _price = value)),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _noise,
+              initialValue: _noise,
               isExpanded: true,
               decoration: _decoration('Ambiente', Icons.volume_down_outlined).copyWith(
                 contentPadding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
