@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer' as developer;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_controller.dart';
@@ -27,8 +28,10 @@ Future<void> main() async {
     runApp(ConfigErrorApp(message: '$error'));
     return;
   }
-  final deepLinkService = DeepLinkService();
-  await deepLinkService.start();
+  if (!kIsWeb) {
+    final deepLinkService = DeepLinkService();
+    await deepLinkService.start();
+  }
   if (SupabaseConfig.isConfigured) {
     SupabaseConfig.client.auth.onAuthStateChange.listen((state) {
       developer.log('Auth state: ${state.event.name}', name: 'supabase.auth');

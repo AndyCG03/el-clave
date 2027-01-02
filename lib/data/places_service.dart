@@ -3,6 +3,7 @@ import 'place_dto.dart';
 import 'supabase_client.dart';
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/location_service.dart';
@@ -25,14 +26,20 @@ class SupabasePlacesService implements PlacesService {
     await prefs.remove('nearby_places_cache_at');
     await prefs.remove('all_places_cache');
     await prefs.remove('all_places_cache_at');
-    final support = await getApplicationSupportDirectory();
-    for (final fileName in const [
-      'nearby_places_snapshot.json',
-      'all_places_snapshot.json',
-      'places_snapshot.json',
-    ]) {
-      final file = File('${support.path}/$fileName');
-      if (await file.exists()) await file.delete();
+    if (kIsWeb) return;
+    try {
+      final support = await getApplicationSupportDirectory();
+      for (final fileName in const [
+        'nearby_places_snapshot.json',
+        'all_places_snapshot.json',
+        'places_snapshot.json',
+      ]) {
+        final file = File('${support.path}/$fileName');
+        if (await file.exists()) await file.delete();
+      }
+    } catch (_) {
+      // El almacenamiento de archivos no siempre está disponible (web o
+      // plataformas sin path_provider); la caché de preferencias ya se limpió.
     }
   }
 
@@ -56,8 +63,11 @@ class SupabasePlacesService implements PlacesService {
         if (page.length < pageSize) break;
         offset += pageSize;
       }
-      await _writeCache(rows, fileName: 'all_places_snapshot.json');
-      await _writePreferencesCache(rows, key: 'all_places_cache');
+      await _saveCache(
+        rows,
+        fileName: 'all_places_snapshot.json',
+        key: 'all_places_cache',
+      );
       lastResultWasCached = false;
       return rows.map((row) => PlaceDto.fromJson(row).toModel()).toList();
     } catch (_) {
@@ -108,8 +118,11 @@ class SupabasePlacesService implements PlacesService {
             .map((row) => Map<String, dynamic>.from(row as Map))
             .toList(),
       );
-      await _writeCache(rows, fileName: 'nearby_places_snapshot.json');
-      await _writePreferencesCache(rows, key: 'nearby_places_cache');
+      await _saveCache(
+        rows,
+        fileName: 'nearby_places_snapshot.json',
+        key: 'nearby_places_cache',
+      );
       lastResultWasCached = false;
       return rows.map((row) => PlaceDto.fromJson(row).toModel()).toList();
     } catch (rpcError) {
@@ -118,8 +131,11 @@ class SupabasePlacesService implements PlacesService {
         // any other RPC failure. The direct query is still filtered to public
         // approved rows and is paginated for larger datasets.
         final rows = await _fetchApprovedPlaces();
-      await _writeCache(rows, fileName: 'nearby_places_snapshot.json');
-        await _writePreferencesCache(rows, key: 'nearby_places_cache');
+        await _saveCache(
+          rows,
+          fileName: 'nearby_places_snapshot.json',
+          key: 'nearby_places_cache',
+        );
         lastResultWasCached = false;
         return _toModelsWithDistance(rows, lat: lat, lng: lng);
       } catch (directError) {
@@ -208,40 +224,75 @@ class SupabasePlacesService implements PlacesService {
     }).toList();
   }
 
+  Future<void> _saveCache(
+    List<Map<String, dynamic>> rows, {
+    required String fileName,
+    required String key,
+  }) async {
+    await _writePreferencesCache(rows, key: key);
+    if (!kIsWeb) {
+      await _writeCache(rows, fileName: fileName);
+    }
+  }
+
   Future<File> _cacheFile(String fileName) async =>
       File('${(await getApplicationSupportDirectory()).path}/$fileName');
   Future<void> _writeCache(
     List<Map<String, dynamic>> rows, {
     required String fileName,
-  }) async => (await _cacheFile(fileName)).writeAsString(jsonEncode(rows));
+  }) async {
+    if (kIsWeb) return;
+    try {
+      await (await _cacheFile(fileName)).writeAsString(jsonEncode(rows));
+    } catch (_) {
+      // No poder escribir el snapshot en disco no debe invalidar los datos
+      // recién obtenidos de Supabase.
+    }
+  }
+
   Future<List<Map<String, dynamic>>?> _readCache({
     required String fileName,
   }) async {
-    final file = await _cacheFile(fileName);
-    if (!await file.exists()) return null;
-    final value = jsonDecode(await file.readAsString());
-    return (value as List).map((row) => Map<String, dynamic>.from(row as Map)).toList();
+    if (kIsWeb) return null;
+    try {
+      final file = await _cacheFile(fileName);
+      if (!await file.exists()) return null;
+      final value = jsonDecode(await file.readAsString());
+      return (value as List)
+          .map((row) => Map<String, dynamic>.from(row as Map))
+          .toList();
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _writePreferencesCache(
     List<Map<String, dynamic>> rows, {
     required String key,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(key, jsonEncode(rows));
-    await prefs.setInt('${key}_at', DateTime.now().millisecondsSinceEpoch);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, jsonEncode(rows));
+      await prefs.setInt('${key}_at', DateTime.now().millisecondsSinceEpoch);
+    } catch (_) {
+      // Cuota de almacenamiento llena o prefs no disponibles.
+    }
   }
 
   Future<List<Map<String, dynamic>>?> _readPreferencesCache({
     required String key,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(key);
-    if (raw == null) return null;
-    final value = jsonDecode(raw);
-    return (value as List)
-        .map((row) => Map<String, dynamic>.from(row as Map))
-        .toList();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(key);
+      if (raw == null) return null;
+      final value = jsonDecode(raw);
+      return (value as List)
+          .map((row) => Map<String, dynamic>.from(row as Map))
+          .toList();
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<DateTime?> nearbyCacheTimestamp() async {

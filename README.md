@@ -51,7 +51,7 @@ Un mapa común te dice dónde hay una cafetería. No te dice si hay corriente, s
 - **Modo oscuro**, también en el mapa.
 
 > [!NOTE]
-> El Clave es un prototipo (v0.1.0). La plataforma de referencia es Android. La versión web compila, pero todavía no carga lugares ni el mapa local.
+> El Clave es un prototipo (v0.1.0). La plataforma de referencia es Android. La versión web tiene diseño propio con barra lateral: abre en un mapa online (OpenStreetMap) junto a la lista de lugares.
 
 ## Empezar
 
@@ -115,7 +115,7 @@ flowchart LR
 
 | Si te interesa… | Puedes empezar por… |
 |---|---|
-| **Flutter** | Hacer que la versión web cargue lugares; añadir pruebas de pantallas |
+| **Flutter** | Mejorar la versión web; añadir pruebas de pantallas |
 | **Supabase / SQL** | Reseñas y reportes: las tablas ya existen, falta la app |
 | **Web** | El [panel de moderación](docs/backoffice-plan.md), por construir |
 | **Diseño** | Fotos de lugares, ilustraciones, estados vacíos |
