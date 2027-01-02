@@ -13,6 +13,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/places_service.dart';
+import '../features/provinces/domain/entities/province.dart';
+import '../features/provinces/domain/entities/province_defaults.dart';
+import '../features/provinces/presentation/controllers/province_controller.dart';
+import '../features/provinces/presentation/province_scope.dart';
+import '../features/provinces/presentation/widgets/province_picker_button.dart';
 import '../models/place.dart';
 import '../theme/app_theme.dart';
 import '../theme/custom_map_theme.dart';
@@ -33,8 +38,12 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   Place? _selected;
-  late final Future<VectorTileProvider> _tileProviderFuture;
+  Future<VectorTileProvider>? _tileProviderFuture;
   final MapController _mapController = MapController();
+  ProvinceController? _provinceController;
+  String? _lastProvinceId;
+  Province? _pendingProvince;
+  bool _mapReady = false;
   double _rotation = 0;
   bool _locating = false;
   LatLng? _userLocation;
@@ -49,21 +58,18 @@ class _MapScreenState extends State<MapScreen> {
   final SupabasePlacesService _placesService = SupabasePlacesService();
   List<Place> _places = const [];
 
-  static const _center = LatLng(23.1136, -82.3666); // La Habana
+  static const double _provinceZoom = 10.0;
   static final _cubaBounds = LatLngBounds(
     const LatLng(19.80, -85.10),
     const LatLng(23.30, -74.10),
   );
   bool _isInsideCuba(LatLng point) => _cubaBounds.contains(point);
 
-  LatLng _safeCameraTarget(LatLng point) {
-    if (!_isInsideCuba(point)) return _center;
-    final candidate = _mapController.camera.withPosition(
-      center: point,
-      zoom: 12,
-    );
-    return candidate.center;
-  }
+  Province get _effectiveProvince =>
+      _provinceController?.effectiveProvince ?? defaultProvince;
+
+  LatLng _provincePoint(Province province) =>
+      LatLng(province.lat, province.lng);
 
   List<Place> get _visiblePlaces {
     // The map is a national view. GPS is used for the user marker and
@@ -74,13 +80,45 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void initState() {
     super.initState();
-    _tileProviderFuture = _loadTileProvider();
     _loadPlaces();
     _refreshConnectivity();
     _connectivityTimer = Timer.periodic(
       const Duration(seconds: 10),
       (_) => _refreshConnectivity(),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = ProvinceScope.of(context);
+    if (!identical(controller, _provinceController)) {
+      _provinceController?.removeListener(_handleProvinceChanged);
+      _provinceController = controller;
+      _lastProvinceId = controller.effectiveProvince.id;
+      controller.addListener(_handleProvinceChanged);
+    }
+    _tileProviderFuture ??= _loadTileProvider(
+      _provincePoint(controller.effectiveProvince),
+    );
+  }
+
+  void _handleProvinceChanged() {
+    final province = _provinceController?.effectiveProvince;
+    if (province == null || province.id == _lastProvinceId) return;
+    _lastProvinceId = province.id;
+    _moveCameraToProvince(province);
+  }
+
+  void _moveCameraToProvince(Province province) {
+    if (!_mapReady) {
+      _pendingProvince = province;
+      return;
+    }
+    _mapController.move(_provincePoint(province), _provinceZoom);
+    if (mounted && _selected != null) {
+      setState(() => _selected = null);
+    }
   }
 
   Future<void> _loadPlaces() async {
@@ -132,6 +170,7 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   void dispose() {
+    _provinceController?.removeListener(_handleProvinceChanged);
     _connectivityTimer?.cancel();
     _searchController.dispose();
     _searchFocusNode.dispose();
@@ -179,17 +218,25 @@ class _MapScreenState extends State<MapScreen> {
         _locationAccuracy = result.accuracyMeters;
         _locating = false;
       });
-      // The offline map is constrained to Havana. Keep the actual GPS point
-      // for the marker and nearby filtering, but never move the camera
-      // outside the constraint or flutter_map will assert on rebuild.
-      _mapController.move(_safeCameraTarget(result.point), 14);
+      if (_mapReady) {
+        if (_isInsideCuba(result.point)) {
+          _mapController.move(result.point, 14);
+        } else {
+          _mapController.move(
+            _provincePoint(_effectiveProvince),
+            _provinceZoom,
+          );
+        }
+      }
       if (!_isInsideCuba(result.point) && mounted) {
         AppToast.show(context, 'Tu ubicación está fuera de la cobertura del mapa.', type: AppToastType.warning);
       }
     } on LocationFailure catch (failure) {
       if (!mounted) return;
       setState(() => _locating = false);
-      _mapController.move(_center, 12);
+      if (_mapReady) {
+        _mapController.move(_provincePoint(_effectiveProvince), _provinceZoom);
+      }
       await _showLocationError(failure.code);
     }
   }
@@ -260,7 +307,7 @@ class _MapScreenState extends State<MapScreen> {
   /// archivo real en el almacenamiento local del dispositivo, y
   /// devuelve un [VectorTileProvider] apuntando a esa ruta. Compara
   /// tamaños para no re-copiar en cada arranque si ya está vigente.
-  Future<VectorTileProvider> _loadTileProvider() async {
+  Future<VectorTileProvider> _loadTileProvider(LatLng initialCenter) async {
     final docsDir = await getApplicationDocumentsDirectory();
     final localFile = File('${docsDir.path}/maps/cuba_z12.pmtiles');
 
@@ -280,13 +327,16 @@ class _MapScreenState extends State<MapScreen> {
       delegate: provider,
       maxSizeBytes: 128 * 1024 * 1024,
     );
-    unawaited(_preloadTiles(cachedProvider));
+    unawaited(_preloadTiles(cachedProvider, initialCenter));
     return cachedProvider;
   }
 
-  Future<void> _preloadTiles(VectorTileProvider provider) async {
+  Future<void> _preloadTiles(
+    VectorTileProvider provider,
+    LatLng center,
+  ) async {
     for (final zoom in const [8, 10, 12]) {
-      final centerTile = _tileFor(_center, zoom);
+      final centerTile = _tileFor(center, zoom);
       for (var dx = -1; dx <= 1; dx++) {
         for (var dy = -1; dy <= 1; dy++) {
           final max = 1 << zoom;
@@ -324,6 +374,8 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final provinceController = ProvinceScope.of(context);
+    final preferredProvince = provinceController.effectiveProvince;
 
     return SafeArea(
       child: Stack(
@@ -359,17 +411,33 @@ class _MapScreenState extends State<MapScreen> {
                   effectiveMinZoom,
                   _useOnlineMap ? 14.0 : math.min(12.0, effectiveMaxZoom),
                 );
+                final provinceInitialZoom = math.min(
+                  _provinceZoom,
+                  effectiveMaxZoom,
+                );
+                final initialZoom =
+                    provinceController.preferredProvince != null
+                        ? provinceInitialZoom
+                        : effectiveInitialZoom;
 
                 return RepaintBoundary(
                   child: FlutterMap(
                   key: const ValueKey('havana-map'),
                   mapController: _mapController,
                   options: MapOptions(
-                    initialCenter: _center,
-                    initialZoom: effectiveInitialZoom,
+                    initialCenter: _provincePoint(preferredProvince),
+                    initialZoom: initialZoom,
                     minZoom: effectiveMinZoom,
                     maxZoom: effectiveMaxZoom,
                     backgroundColor: const Color(0xFFF8F8F5),
+                    onMapReady: () {
+                      _mapReady = true;
+                      final pending = _pendingProvince;
+                      if (pending != null) {
+                        _pendingProvince = null;
+                        _moveCameraToProvince(pending);
+                      }
+                    },
                     onTap: (_, __) {
                       if (_selected != null) setState(() => _selected = null);
                     },
@@ -536,42 +604,49 @@ class _MapScreenState extends State<MapScreen> {
 
           Positioned(
             left: 20,
+            right: 86,
             top: 86,
-            child: Material(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              elevation: 3,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () {
-                  final online = !_useOnlineMap;
-                  setState(() => _useOnlineMap = online);
-                  // MapOptions applies the new maxZoom on the next frame.
-                  // Move afterward so switching modes also exposes the
-                  // online close-up range immediately.
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!mounted) return;
-                    final center = _mapController.camera.center;
-                    _mapController.move(center, online ? 14 : 12);
-                  });
-                  AppToast.show(
-                    context,
-                    online ? 'Mapa online activado. Zoom máximo: 19.' : 'Mapa local activado. Zoom máximo: 12.',
-                    type: AppToastType.info,
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(_useOnlineMap ? Icons.public_rounded : Icons.offline_bolt_rounded, size: 18),
-                      const SizedBox(width: 6),
-                      Text(_useOnlineMap ? 'Online' : 'Local'),
-                    ],
+            child: Row(
+              children: [
+                Material(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  elevation: 3,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      final online = !_useOnlineMap;
+                      setState(() => _useOnlineMap = online);
+                      // MapOptions applies the new maxZoom on the next frame.
+                      // Move afterward so switching modes also exposes the
+                      // online close-up range immediately.
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!mounted || !_mapReady) return;
+                        final center = _mapController.camera.center;
+                        _mapController.move(center, online ? 14 : 12);
+                      });
+                      AppToast.show(
+                        context,
+                        online ? 'Mapa online activado. Zoom máximo: 19.' : 'Mapa local activado. Zoom máximo: 12.',
+                        type: AppToastType.info,
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(_useOnlineMap ? Icons.public_rounded : Icons.offline_bolt_rounded, size: 18),
+                          const SizedBox(width: 6),
+                          Text(_useOnlineMap ? 'Online' : 'Local'),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                const Flexible(child: ProvincePickerButton()),
+              ],
             ),
           ),
 

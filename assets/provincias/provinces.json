@@ -1,0 +1,802 @@
+[
+ {
+  "id": "pinar-del-rio",
+  "name": "Pinar del Río",
+  "description": null,
+  "cities": [
+   {
+    "name": "Pinar del Río",
+    "description": null
+   },
+   {
+    "name": "Consolación del Sur",
+    "description": null
+   },
+   {
+    "name": "Minas de Matahambre",
+    "description": null
+   },
+   {
+    "name": "Viñales",
+    "description": null
+   },
+   {
+    "name": "La Palma",
+    "description": null
+   },
+   {
+    "name": "Los Palacios",
+    "description": null
+   },
+   {
+    "name": "San Juan y Martínez",
+    "description": null
+   },
+   {
+    "name": "San Luis",
+    "description": null
+   },
+   {
+    "name": "Guane",
+    "description": null
+   },
+   {
+    "name": "Sandino",
+    "description": null
+   },
+   {
+    "name": "Mantua",
+    "description": null
+   }
+  ],
+  "lat": 22.4125,
+  "lng": -83.688
+ },
+ {
+  "id": "artemisa",
+  "name": "Artemisa",
+  "description": null,
+  "cities": [
+   {
+    "name": "Artemisa",
+    "description": null
+   },
+   {
+    "name": "Bahía Honda",
+    "description": null
+   },
+   {
+    "name": "Mariel",
+    "description": null
+   },
+   {
+    "name": "Guanajay",
+    "description": null
+   },
+   {
+    "name": "Caimito",
+    "description": null
+   },
+   {
+    "name": "Bauta",
+    "description": null
+   },
+   {
+    "name": "San Antonio de los Baños",
+    "description": null
+   },
+   {
+    "name": "Güira de Melena",
+    "description": null
+   },
+   {
+    "name": "Alquízar",
+    "description": null
+   },
+   {
+    "name": "Candelaria",
+    "description": null
+   },
+   {
+    "name": "San Cristóbal",
+    "description": null
+   }
+  ],
+  "lat": 22.8169,
+  "lng": -82.7603
+ },
+ {
+  "id": "la-habana",
+  "name": "La Habana",
+  "description": null,
+  "cities": [
+   {
+    "name": "La Habana Vieja",
+    "description": null
+   },
+   {
+    "name": "Centro Habana",
+    "description": null
+   },
+   {
+    "name": "Plaza de la Revolución",
+    "description": null
+   },
+   {
+    "name": "Playa",
+    "description": null
+   },
+   {
+    "name": "Cerro",
+    "description": null
+   },
+   {
+    "name": "Diez de Octubre",
+    "description": null
+   },
+   {
+    "name": "Marianao",
+    "description": null
+   },
+   {
+    "name": "La Lisa",
+    "description": null
+   },
+   {
+    "name": "Boyeros",
+    "description": null
+   },
+   {
+    "name": "Arroyo Naranjo",
+    "description": null
+   },
+   {
+    "name": "San Miguel del Padrón",
+    "description": null
+   },
+   {
+    "name": "Cotorro",
+    "description": null
+   },
+   {
+    "name": "Guanabacoa",
+    "description": null
+   },
+   {
+    "name": "Regla",
+    "description": null
+   }
+  ],
+  "lat": 23.1367,
+  "lng": -82.3589
+ },
+ {
+  "id": "mayabeque",
+  "name": "Mayabeque",
+  "description": null,
+  "cities": [
+   {
+    "name": "San José de las Lajas",
+    "description": null
+   },
+   {
+    "name": "Batabanó",
+    "description": null
+   },
+   {
+    "name": "Güines",
+    "description": null
+   },
+   {
+    "name": "Melena del Sur",
+    "description": null
+   },
+   {
+    "name": "Quivicán",
+    "description": null
+   },
+   {
+    "name": "Santa Cruz del Norte",
+    "description": null
+   },
+   {
+    "name": "Madruga",
+    "description": null
+   },
+   {
+    "name": "Nueva Paz",
+    "description": null
+   },
+   {
+    "name": "San Nicolás",
+    "description": null
+   },
+   {
+    "name": "Bejucal",
+    "description": null
+   },
+   {
+    "name": "Jaruco",
+    "description": null
+   }
+  ],
+  "lat": 22.9611,
+  "lng": -82.1619
+ },
+ {
+  "id": "matanzas",
+  "name": "Matanzas",
+  "description": null,
+  "cities": [
+   {
+    "name": "Matanzas",
+    "description": null
+   },
+   {
+    "name": "Cárdenas",
+    "description": null
+   },
+   {
+    "name": "Colón",
+    "description": null
+   },
+   {
+    "name": "Jovellanos",
+    "description": null
+   },
+   {
+    "name": "Pedro Betancourt",
+    "description": null
+   },
+   {
+    "name": "Limonar",
+    "description": null
+   },
+   {
+    "name": "Unión de Reyes",
+    "description": null
+   },
+   {
+    "name": "Ciénaga de Zapata",
+    "description": null
+   },
+   {
+    "name": "Jagüey Grande",
+    "description": null
+   },
+   {
+    "name": "Calimete",
+    "description": null
+   },
+   {
+    "name": "Los Arabos",
+    "description": null
+   },
+   {
+    "name": "Martí",
+    "description": null
+   },
+   {
+    "name": "Perico",
+    "description": null
+   }
+  ],
+  "lat": 23.0511,
+  "lng": -81.5753
+ },
+ {
+  "id": "cienfuegos",
+  "name": "Cienfuegos",
+  "description": null,
+  "cities": [
+   {
+    "name": "Cienfuegos",
+    "description": null
+   },
+   {
+    "name": "Aguada de Pasajeros",
+    "description": null
+   },
+   {
+    "name": "Rodas",
+    "description": null
+   },
+   {
+    "name": "Palmira",
+    "description": null
+   },
+   {
+    "name": "Lajas",
+    "description": null
+   },
+   {
+    "name": "Cruces",
+    "description": null
+   },
+   {
+    "name": "Cumanayagua",
+    "description": null
+   },
+   {
+    "name": "Abreus",
+    "description": null
+   },
+   {
+    "name": "Santa Isabel de las Lajas",
+    "description": null
+   }
+  ],
+  "lat": 22.1497,
+  "lng": -80.4467
+ },
+ {
+  "id": "villa-clara",
+  "name": "Villa Clara",
+  "description": null,
+  "cities": [
+   {
+    "name": "Santa Clara",
+    "description": null
+   },
+   {
+    "name": "Placetas",
+    "description": null
+   },
+   {
+    "name": "Sagua la Grande",
+    "description": null
+   },
+   {
+    "name": "Camajuaní",
+    "description": null
+   },
+   {
+    "name": "Caibarién",
+    "description": null
+   },
+   {
+    "name": "Remedios",
+    "description": null
+   },
+   {
+    "name": "Encrucijada",
+    "description": null
+   },
+   {
+    "name": "Manicaragua",
+    "description": null
+   },
+   {
+    "name": "Ranchuelo",
+    "description": null
+   },
+   {
+    "name": "Santo Domingo",
+    "description": null
+   },
+   {
+    "name": "Cifuentes",
+    "description": null
+   },
+   {
+    "name": "Corralillo",
+    "description": null
+   },
+   {
+    "name": "Quemado de Güines",
+    "description": null
+   }
+  ],
+  "lat": 22.4019,
+  "lng": -79.9653
+ },
+ {
+  "id": "sancti-spiritus",
+  "name": "Sancti Spíritus",
+  "description": null,
+  "cities": [
+   {
+    "name": "Sancti Spíritus",
+    "description": null
+   },
+   {
+    "name": "Trinidad",
+    "description": null
+   },
+   {
+    "name": "Cabaiguán",
+    "description": null
+   },
+   {
+    "name": "Jatibonico",
+    "description": null
+   },
+   {
+    "name": "Yaguajay",
+    "description": null
+   },
+   {
+    "name": "Fomento",
+    "description": null
+   },
+   {
+    "name": "Taguasco",
+    "description": null
+   },
+   {
+    "name": "La Sierpe",
+    "description": null
+   }
+  ],
+  "lat": 21.9319,
+  "lng": -79.4394
+ },
+ {
+  "id": "ciego-de-avila",
+  "name": "Ciego de Ávila",
+  "description": null,
+  "cities": [
+   {
+    "name": "Ciego de Ávila",
+    "description": null
+   },
+   {
+    "name": "Morón",
+    "description": null
+   },
+   {
+    "name": "Chambas",
+    "description": null
+   },
+   {
+    "name": "Majagua",
+    "description": null
+   },
+   {
+    "name": "Florencia",
+    "description": null
+   },
+   {
+    "name": "Venezuela",
+    "description": null
+   },
+   {
+    "name": "Baraguá",
+    "description": null
+   },
+   {
+    "name": "Primero de Enero",
+    "description": null
+   },
+   {
+    "name": "Ciro Redondo",
+    "description": null
+   }
+  ],
+  "lat": 21.8419,
+  "lng": -78.7619
+ },
+ {
+  "id": "camaguey",
+  "name": "Camagüey",
+  "description": null,
+  "cities": [
+   {
+    "name": "Camagüey",
+    "description": null
+   },
+   {
+    "name": "Florida",
+    "description": null
+   },
+   {
+    "name": "Esmeralda",
+    "description": null
+   },
+   {
+    "name": "Sibanicú",
+    "description": null
+   },
+   {
+    "name": "Minas",
+    "description": null
+   },
+   {
+    "name": "Vertientes",
+    "description": null
+   },
+   {
+    "name": "Guáimaro",
+    "description": null
+   },
+   {
+    "name": "Nuevitas",
+    "description": null
+   },
+   {
+    "name": "Jimaguayú",
+    "description": null
+   },
+   {
+    "name": "Santa Cruz del Sur",
+    "description": null
+   },
+   {
+    "name": "Sierra de Cubitas",
+    "description": null
+   }
+  ],
+  "lat": 21.3808,
+  "lng": -77.9169
+ },
+ {
+  "id": "las-tunas",
+  "name": "Las Tunas",
+  "description": null,
+  "cities": [
+   {
+    "name": "Las Tunas",
+    "description": null
+   },
+   {
+    "name": "Puerto Padre",
+    "description": null
+   },
+   {
+    "name": "Amancio",
+    "description": null
+   },
+   {
+    "name": "Colombia",
+    "description": null
+   },
+   {
+    "name": "Jesús Menéndez",
+    "description": null
+   },
+   {
+    "name": "Jobabo",
+    "description": null
+   },
+   {
+    "name": "Majibacoa",
+    "description": null
+   },
+   {
+    "name": "Manatí",
+    "description": null
+   }
+  ],
+  "lat": 20.9617,
+  "lng": -76.9511
+ },
+ {
+  "id": "granma",
+  "name": "Granma",
+  "description": null,
+  "cities": [
+   {
+    "name": "Bayamo",
+    "description": null
+   },
+   {
+    "name": "Manzanillo",
+    "description": null
+   },
+   {
+    "name": "Río Cauto",
+    "description": null
+   },
+   {
+    "name": "Campechuela",
+    "description": null
+   },
+   {
+    "name": "Niquero",
+    "description": null
+   },
+   {
+    "name": "Bartolomé Masó",
+    "description": null
+   },
+   {
+    "name": "Media Luna",
+    "description": null
+   },
+   {
+    "name": "Yara",
+    "description": null
+   },
+   {
+    "name": "Buey Arriba",
+    "description": null
+   },
+   {
+    "name": "Guisa",
+    "description": null
+   },
+   {
+    "name": "Jiguaní",
+    "description": null
+   },
+   {
+    "name": "Pilón",
+    "description": null
+   }
+  ],
+  "lat": 20.3767,
+  "lng": -76.6428
+ },
+ {
+  "id": "holguin",
+  "name": "Holguín",
+  "description": null,
+  "cities": [
+   {
+    "name": "Holguín",
+    "description": null
+   },
+   {
+    "name": "Banes",
+    "description": null
+   },
+   {
+    "name": "Antilla",
+    "description": null
+   },
+   {
+    "name": "Gibara",
+    "description": null
+   },
+   {
+    "name": "Rafael Freyre",
+    "description": null
+   },
+   {
+    "name": "Báguanos",
+    "description": null
+   },
+   {
+    "name": "Calixto García",
+    "description": null
+   },
+   {
+    "name": "Cacocum",
+    "description": null
+   },
+   {
+    "name": "Cueto",
+    "description": null
+   },
+   {
+    "name": "Mayarí",
+    "description": null
+   },
+   {
+    "name": "Moa",
+    "description": null
+   },
+   {
+    "name": "Sagua de Tánamo",
+    "description": null
+   },
+   {
+    "name": "Frank País",
+    "description": null
+   },
+   {
+    "name": "Urbano Noris",
+    "description": null
+   }
+  ],
+  "lat": 20.8869,
+  "lng": -76.2561
+ },
+ {
+  "id": "santiago-de-cuba",
+  "name": "Santiago de Cuba",
+  "description": null,
+  "cities": [
+   {
+    "name": "Santiago de Cuba",
+    "description": null
+   },
+   {
+    "name": "Contramaestre",
+    "description": null
+   },
+   {
+    "name": "Mella",
+    "description": null
+   },
+   {
+    "name": "San Luis",
+    "description": null
+   },
+   {
+    "name": "Segundo Frente",
+    "description": null
+   },
+   {
+    "name": "Songo-La Maya",
+    "description": null
+   },
+   {
+    "name": "Palma Soriano",
+    "description": null
+   },
+   {
+    "name": "Tercer Frente",
+    "description": null
+   },
+   {
+    "name": "Guamá",
+    "description": null
+   }
+  ],
+  "lat": 20.0208,
+  "lng": -75.8296
+ },
+ {
+  "id": "guantanamo",
+  "name": "Guantánamo",
+  "description": null,
+  "cities": [
+   {
+    "name": "Guantánamo",
+    "description": null
+   },
+   {
+    "name": "Baracoa",
+    "description": null
+   },
+   {
+    "name": "El Salvador",
+    "description": null
+   },
+   {
+    "name": "Imías",
+    "description": null
+   },
+   {
+    "name": "Maisí",
+    "description": null
+   },
+   {
+    "name": "Manuel Tames",
+    "description": null
+   },
+   {
+    "name": "Niceto Pérez",
+    "description": null
+   },
+   {
+    "name": "San Antonio del Sur",
+    "description": null
+   },
+   {
+    "name": "Yateras",
+    "description": null
+   },
+   {
+    "name": "Caimanera",
+    "description": null
+   }
+  ],
+  "lat": 20.1453,
+  "lng": -75.2058
+ },
+ {
+  "id": "isla-de-la-juventud",
+  "name": "Isla de la Juventud",
+  "description": null,
+  "cities": [
+   {
+    "name": "Isla de la Juventud",
+    "description": null
+   }
+  ],
+  "lat": 21.75,
+  "lng": -82.85
+ }
+]

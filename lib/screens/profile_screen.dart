@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/supabase_client.dart';
+import '../features/provinces/presentation/province_scope.dart';
+import '../features/provinces/presentation/widgets/province_picker_sheet.dart';
 import '../theme/app_theme.dart';
 import '../theme/theme_controller.dart';
 import 'auth_screen.dart';
@@ -13,6 +15,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeController = ThemeControllerScope.of(context);
+    final provinceController = ProvinceScope.of(context);
     final user = SupabaseConfig.client.auth.currentUser;
     final name = user?.userMetadata?['display_name']?.toString() ??
         user?.email ??
@@ -37,6 +40,13 @@ class ProfileScreen extends StatelessWidget {
               label: 'Publicar un lugar',
               onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const OwnerScreen()))),
+          ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.location_on_outlined),
+              title: const Text('Provincia preferida'),
+              subtitle: Text(provinceController.effectiveProvince.name),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => showProvincePicker(context)),
           _MenuTile(
               icon: Icons.delete_sweep_outlined,
               label: 'Borrar caché local',

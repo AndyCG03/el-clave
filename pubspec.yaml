@@ -45,3 +45,4 @@ flutter:
     - assets/logo cuadrado.png
     - assets/branding/logo/
     - assets/maps/cuba_z12.pmtiles
+    - assets/provincias/provinces.json

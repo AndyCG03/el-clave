@@ -7,6 +7,14 @@ import 'screens/home_shell.dart';
 import 'data/supabase_client.dart';
 import 'data/places_service.dart';
 import 'data/deep_link_service.dart';
+import 'features/provinces/data/datasources/province_asset_datasource.dart';
+import 'features/provinces/data/datasources/province_preference_datasource.dart';
+import 'features/provinces/data/repositories/province_repository_impl.dart';
+import 'features/provinces/domain/usecases/get_preferred_province.dart';
+import 'features/provinces/domain/usecases/get_provinces.dart';
+import 'features/provinces/domain/usecases/save_preferred_province.dart';
+import 'features/provinces/presentation/controllers/province_controller.dart';
+import 'features/provinces/presentation/province_scope.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/auth_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,9 +36,20 @@ Future<void> main() async {
   }
   final preferences = await SharedPreferences.getInstance();
   final themeController = ThemeController(preferences);
+  final provinceRepository = ProvinceRepositoryImpl(
+    assetDatasource: ProvinceAssetDatasource(),
+    preferenceDatasource: ProvincePreferenceDatasource(preferences),
+  );
+  final provinceController = ProvinceController(
+    getProvinces: GetProvinces(provinceRepository),
+    getPreferredProvince: GetPreferredProvince(provinceRepository),
+    savePreferredProvince: SavePreferredProvince(provinceRepository),
+  );
+  await provinceController.load();
   final completed = preferences.getBool('onboarding_completed') ?? false;
   runApp(ElClaveApp(
     themeController: themeController,
+    provinceController: provinceController,
     initialHome: completed ? const AuthAwareHome() : const OnboardingScreen(),
   ));
   unawaited(_runSupabaseConnectivityProbe());
@@ -61,28 +80,33 @@ Future<void> _runSupabaseConnectivityProbe() async {
 class ElClaveApp extends StatelessWidget {
   final Widget initialHome;
   final ThemeController themeController;
+  final ProvinceController provinceController;
   const ElClaveApp({
     super.key,
     this.initialHome = const AuthAwareHome(),
     required this.themeController,
+    required this.provinceController,
   });
 
   @override
   Widget build(BuildContext context) {
     return ThemeControllerScope(
       controller: themeController,
-      child: ValueListenableBuilder<ThemeMode>(
-        valueListenable: themeController,
-        builder: (context, mode, _) {
-          return MaterialApp(
-            title: 'El Clave',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: mode,
-            home: initialHome,
-          );
-        },
+      child: ProvinceScope(
+        controller: provinceController,
+        child: ValueListenableBuilder<ThemeMode>(
+          valueListenable: themeController,
+          builder: (context, mode, _) {
+            return MaterialApp(
+              title: 'El Clave',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: mode,
+              home: initialHome,
+            );
+          },
+        ),
       ),
     );
   }
